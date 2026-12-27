@@ -19,6 +19,28 @@ resource "aws_iam_role" "lambda_role" {
 
 }
 
+resource "aws_iam_role_policy" "lambda_policy" {
+  name = "get-bucket-policy-rualo"
+  role = aws_iam_role.lambda_role.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+          "s3:GetBucketPolicyStatus",
+        ]
+        Effect   = "Allow"
+        Resource = "arn:aws:s3:::*"
+      },
+      {
+        Action   = "config:PutEvaluations"
+        Effect   = "Allow"
+        Resource = "*"
+      }
+    ]
+  })
+}
+
 resource "aws_iam_role_policy_attachment" "lambda_basic" {
 
   role       = aws_iam_role.lambda_role.name
