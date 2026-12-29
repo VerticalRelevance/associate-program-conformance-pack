@@ -46,8 +46,8 @@ resource "aws_iam_role_policy_attachment" "lambda_basic" {
 
 data "archive_file" "detect_s3_public_policy" {
   type        = "zip"
-  source_file = "detect_s3_public_policy.py"
-  output_path = "detect_s3_public_policy.zip"
+  source_file = "detective-control/detect_s3_public_policy.py"
+  output_path = "detective-control/detect_s3_public_policy.zip"
 }
 
 resource "aws_lambda_function" "lambda" {
