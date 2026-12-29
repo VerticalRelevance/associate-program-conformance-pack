@@ -1,0 +1,30 @@
+{
+    "schemaVersion": "0.3",
+    "description": "Remediate public S3 bucket policies",
+    "assumeRole": "{{ AutomationAssumeRole }}",
+    "parameters": {
+        "AutomationAssumeRole": {
+            "type": "String",
+            "description": "SSM automation IAM role"
+        },
+        "BucketName": {
+            "type": "String",
+            "description": "S3 bucket to remediate"
+        }
+    },
+    "mainSteps": [
+        {
+            "name": "RemediatePublicPolicy",
+            "action": "aws:executeScript",
+            "inputs": {
+                "Runtime": "python3.11",
+                "Handler": "lambda_handler",
+                "InputPayload": {
+                    "BucketName": "{{ BucketName }}"
+                },
+                "Script": ${jsonencode(script)
+                }
+            }
+        }
+    ]
+}

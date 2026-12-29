@@ -21,6 +21,7 @@ resource "aws_iam_role_policy" "remediation_policy" {
     Statement = [
       {
         Action = [
+          "s3:GetBucketPolicyStatus",
           "s3:GetBucketPolicy",
           "s3:PutBucketPolicy",
           "s3:DeleteBucketPolicy",
@@ -37,13 +38,23 @@ resource "aws_iam_role_policy" "remediation_policy" {
   })
 }
 
+# instead of referencing an AWS SSM document,
+# we need to create our own
+resource "aws_ssm_document" "remediation" {
+  name          = "RualoCustomPublicPolicyRemediationPolicy"
+  document_type = "Automation"
+  content       = templatefile("remediation/custom_ssm_document.json.tftpl", { script = file("remediation/remediate_s3_public_policy.py") })
+}
+
 
 resource "aws_config_remediation_configuration" "s3_remediation" {
   config_rule_name = aws_config_config_rule.s3_public_policy.name
   resource_type    = "AWS::S3::Bucket"
   target_type      = "SSM_DOCUMENT"
-  target_id        = "AWSConfigRemediation-RemovePrincipalStarFromS3BucketPolicy"
-  target_version   = "1"
+  # target_id        = "AWSConfigRemediation-RemovePrincipalStarFromS3BucketPolicy"
+  # target_version   = "1"
+  target_id      = aws_ssm_document.remediation.name
+  target_version = aws_ssm_document.remediation.latest_version
 
   automatic = false
 
