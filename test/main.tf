@@ -1,5 +1,5 @@
 locals {
-  bucket_names = toset(["rualo-test-bucket-01", "rualo-test-bucket-02"])
+  bucket_names = toset(["rualo-test-bucket-01", "rualo-test-bucket-02", "rualo-test-bucket-03"])
 }
 
 resource "aws_s3_bucket" "public" {
@@ -36,6 +36,7 @@ resource "aws_s3_bucket_policy" "test_public_policy" {
       }
     ]
   })
+  depends_on = [aws_s3_bucket_public_access_block.public]
 }
 
 output "bucket_names" {

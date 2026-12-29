@@ -42,11 +42,19 @@ Solutions:
 `python -c "from detect_s3_public_policy import check_public_policy; print(check_public_policy('rualo-test-bucket-01'))"`
 
 # Useful Commands
+Run Detection
 - `aws configservice start-config-rules-evaluation --config-rule-names s3-public-policy-off`
 
 - `aws configservice get-compliance-details-by-config-rule --config-rule-name s3-public-policy-off`
+
+View remediation config
+- `aws configservice describe-remediation-configurations --config-rule-names s3-public-policy-off`
+
+View Remediation Execution status (was remediation run on the expected instance(s)?)
+- `aws configservice describe-remediation-execution-status --config-rule-name s3-public-policy-off`
 
 # Resources
 - https://stackoverflow.com/questions/76816089/how-to-add-public-access-s3-policy-on-terraform
 - https://www.geeksforgeeks.org/devops/integrating-aws-lambda-with-terraform/
 - https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-aws-remove-s3-wildcard.html
+- https://us-east-1.console.aws.amazon.com/systems-manager/documents/AWSConfigRemediation-RemovePrincipalStarFromS3BucketPolicy/content?region=us-east-1#

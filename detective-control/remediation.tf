@@ -56,7 +56,9 @@ resource "aws_config_remediation_configuration" "s3_remediation" {
   target_id      = aws_ssm_document.remediation.name
   target_version = aws_ssm_document.remediation.latest_version
 
-  automatic = false
+  automatic                  = true
+  maximum_automatic_attempts = 3
+  retry_attempt_seconds      = 60
 
   parameter {
     name           = "BucketName"
