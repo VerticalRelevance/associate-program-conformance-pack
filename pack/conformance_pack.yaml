@@ -1,0 +1,38 @@
+Description: Custom Config Conformance Pack for S3 Security
+
+Resources:
+  S3PublicPolicyDetection:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: s3-public-policy-off
+      Scope:
+        ComplianceResourceTypes:
+          - AWS::S3::Bucket
+      Source:
+        Owner: CUSTOM_LAMBDA
+        SourceIdentifier: arn:aws:lambda:us-east-1:909698979753:function:rualo_check_s3_public_policy
+        SourceDetails:
+          - EventSource: aws.config
+            MessageType: ConfigurationItemChangeNotification
+
+  S3PublicPolicyRemediation:
+    Type: AWS::Config::RemediationConfiguration
+    DependsOn: S3PublicPolicyDetection
+    Properties:
+      ConfigRuleName: s3-public-policy-off
+      ResourceType: AWS::S3::Bucket
+
+      TargetType: SSM_DOCUMENT
+      TargetId: RualoCustomPublicPolicyRemediationPolicy
+
+      Automatic: true
+      MaximumAutomaticAttempts: 3
+      RetryAttemptSeconds: 60
+      Parameters:
+        BucketName:
+          ResourceValue:
+            Value: RESOURCE_ID
+        AutomationAssumeRole:
+          StaticValue:
+            Values:
+              - arn:aws:iam::909698979753:role/rualo-s3-policy-remediation-role
